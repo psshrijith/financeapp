@@ -1,130 +1,65 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { AccountItem, AccountType } from '@/types/finance';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { ACCOUNT_TYPES } from '@/constants/account-types';
+import { parseAmount } from '@/utils/money';
+import { Button } from '../ui/button';
+import { AmountField, Field, FieldError } from '../ui/fields';
+import { Chip } from '../ui/segmented';
+import { Sheet, SheetScroll } from '../ui/sheet';
+import { Txt } from '../ui/txt';
+import { AddAccountModalProps } from './types';
 
-interface AddAccountModalProps {
-  visible: boolean;
-  onClose: () => void;
-  onAddAccount: (account: AccountItem) => void;
-}
-
-const ACCOUNT_TYPES: { type: AccountType; label: string; emoji: string; color: string }[] = [
-  { type: 'bank', label: 'Bank Account', emoji: '🏦', color: '#60A5FA' },
-  { type: 'cash', label: 'Cash / Wallet', emoji: '💵', color: '#34D399' },
-  { type: 'investment', label: 'Mutual Funds / FD', emoji: '📈', color: '#F59E0B' },
-  { type: 'emergency', label: 'Emergency Fund', emoji: '🛡️', color: '#A78BFA' },
-  { type: 'liability', label: 'Loan / Debt', emoji: '💳', color: '#F87171' },
-];
-
-export function AddAccountModal({ visible, onClose, onAddAccount }: AddAccountModalProps) {
+function AddAccountForm({ onClose, onAddAccount }: Omit<AddAccountModalProps, 'visible'>) {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
-  const [selectedType, setSelectedType] = useState(ACCOUNT_TYPES[0]);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [type, setType] = useState(ACCOUNT_TYPES[0]);
+  const [error, setError] = useState('');
+  const isDebt = type.type === 'liability';
 
   const handleSubmit = () => {
-    setErrorMessage('');
-    const numericAmount = parseFloat(amount.replace(/[^0-9.]/g, '')) || 0;
-    if (!name.trim()) {
-      setErrorMessage('Please enter an account name');
-      return;
-    }
-    if (numericAmount <= 0) {
-      setErrorMessage('Please enter a balance greater than 0');
-      return;
-    }
-
+    const value = parseAmount(amount);
+    if (!name.trim()) return setError('Give the account a name.');
+    if (value <= 0) return setError('Enter an amount above zero.');
     onAddAccount({
       id: Date.now().toString(),
       name: name.trim(),
-      type: selectedType.type,
-      amount: selectedType.type === 'liability' ? -numericAmount : numericAmount,
-      emoji: selectedType.emoji,
-      categoryName: selectedType.label,
-      color: selectedType.color,
+      type: type.type,
+      amount: isDebt ? -value : value,
+      emoji: type.emoji,
+      categoryName: type.label,
+      color: type.color,
     });
-
-    setName('');
-    setAmount('');
-    setErrorMessage('');
     onClose();
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
-        className="flex-1 justify-center items-center px-4 bg-black/80">
-        <Pressable className="absolute inset-0" onPress={onClose} />
-        <View className="w-full max-w-[360px] bg-[#0E131F] border border-slate-800 rounded-3xl p-5 shadow-2xl my-auto">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-[18px] font-bold text-white tracking-tight">Add asset account</Text>
-            <Pressable onPress={onClose} className="w-7 h-7 rounded-full bg-slate-800/60 items-center justify-center active:opacity-70">
-              <Ionicons name="close" size={16} color="#94A3B8" />
-            </Pressable>
+    <>
+      <SheetScroll>
+        <View className="gap-5">
+          <View className="gap-2">
+            <Txt variant="small" tone="muted">Type</Txt>
+            <View className="flex-row flex-wrap gap-2">
+              {ACCOUNT_TYPES.map((t) => (
+                <Chip key={t.type} label={t.label} emoji={t.emoji} isSelected={t.type === type.type} onPress={() => setType(t)} />
+              ))}
+            </View>
           </View>
-
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="gap-4">
-            {errorMessage ? (
-              <View className="bg-red-500/20 border border-red-500/40 px-3 py-1.5 rounded-xl">
-                <Text className="text-xs font-semibold text-red-400 text-center">⚠️ {errorMessage}</Text>
-              </View>
-            ) : null}
-
-            <View>
-              <Text className="text-[12px] font-medium text-slate-400 mb-1">Account name</Text>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder="e.g. HDFC Bank, SBI FD"
-                placeholderTextColor="#475569"
-                style={{ outlineStyle: 'none' } as any}
-                className="border-b border-slate-800/80 pb-2 text-[15px] font-normal text-white"
-              />
-            </View>
-
-            <View className="flex-row items-center py-1 overflow-hidden px-1">
-              <Text className="text-[28px] font-normal text-slate-400 mr-2">₹</Text>
-              <TextInput
-                value={amount}
-                onChangeText={(val) => { setAmount(val); if (errorMessage) setErrorMessage(''); }}
-                placeholder="0"
-                placeholderTextColor="#64748B"
-                keyboardType="numeric"
-                style={{ outlineStyle: 'none' } as any}
-                className="text-[32px] font-normal text-white flex-1 min-w-0"
-              />
-            </View>
-
-            <View>
-              <Text className="text-[12px] font-medium text-slate-400 mb-2">Account type</Text>
-              <View className="flex-row flex-wrap gap-2">
-                {ACCOUNT_TYPES.map((at) => {
-                  const isSelected = selectedType.type === at.type;
-                  return (
-                    <Pressable
-                      key={at.type}
-                      onPress={() => setSelectedType(at)}
-                      className={`flex-row items-center px-3 py-1.5 rounded-xl border ${
-                        isSelected ? 'bg-emerald-500/20 border-emerald-500' : 'bg-slate-900 border-slate-800'
-                      }`}>
-                      <Text className="text-sm mr-1.5">{at.emoji}</Text>
-                      <Text className={`text-xs ${isSelected ? 'font-bold text-emerald-400' : 'text-slate-300'}`}>
-                        {at.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            <Pressable onPress={handleSubmit} className="bg-emerald-500 py-3 rounded-xl items-center active:opacity-90 mt-4 mb-1">
-              <Text className="text-slate-950 font-bold text-[15px]">Save account</Text>
-            </Pressable>
-          </ScrollView>
+          <Field label="Name" value={name} onChangeText={(text) => { setName(text); setError(''); }} placeholder={isDebt ? 'Car loan' : 'HDFC savings'} />
+          <AmountField label={isDebt ? 'Amount you owe' : 'Balance'} value={amount} onChangeText={(text) => { setAmount(text); setError(''); }} />
+          <FieldError message={error} />
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+      </SheetScroll>
+      <View className="mt-5">
+        <Button label="Save account" onPress={handleSubmit} />
+      </View>
+    </>
+  );
+}
+
+export function AddAccountModal({ visible, ...form }: AddAccountModalProps) {
+  return (
+    <Sheet visible={visible} title="Add account" onClose={form.onClose}>
+      <AddAccountForm {...form} />
+    </Sheet>
   );
 }

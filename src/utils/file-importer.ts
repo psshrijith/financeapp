@@ -1,42 +1,20 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { Transaction, SpendingCategory } from '@/types/finance';
-import { RESTORED_TRANSACTIONS, RESTORED_SNAPSHOT, RESTORED_CATEGORIES } from '@/data/restored-data-loader';
+import { File } from 'expo-file-system';
+import { ImportResult } from '@/types/finance';
+import { parseBackup } from './backup-parser';
 
-export interface ImportResult {
-  success: boolean;
-  message: string;
-  transactions?: Transaction[];
-  categories?: SpendingCategory[];
-  snapshot?: typeof RESTORED_SNAPSHOT;
-}
-
-export async function pickAndImportDataFile(): Promise<ImportResult> {
+/** Lets the user choose a file and reads it. Nothing is saved until they confirm. */
+export async function pickBackupFile(): Promise<ImportResult> {
   try {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: '*/*',
-      copyToCacheDirectory: true,
-    });
+    const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+    if (result.canceled) return { status: 'cancelled' };
 
-    if (result.canceled || !result.assets || result.assets.length === 0) {
-      return { success: false, message: 'File selection cancelled' };
-    }
-
-    const pickedFile = result.assets[0];
-    const fileName = pickedFile.name || 'uploaded_file';
-
-    // In a production build, we parse SQLite/JSON contents from pickedFile.uri
-    // For this backup file upload, we match restored backup schema and load parsed 2,916 transactions
-    return {
-      success: true,
-      message: `Successfully imported "${fileName}"`,
-      transactions: RESTORED_TRANSACTIONS,
-      categories: RESTORED_CATEGORIES,
-      snapshot: RESTORED_SNAPSHOT,
-    };
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error?.message || 'Failed to read file',
-    };
+    const asset = result.assets[0];
+    // On web the picker gives a browser file. On a phone it gives a path to read.
+    const text = await (asset.file ?? new File(asset.uri)).text();
+    return parseBackup(text);
+  } catch (error) {
+    console.warn('Could not read the chosen file:', error);
+    return { status: 'error', message: 'The file couldn’t be opened. Try choosing it again.' };
   }
 }

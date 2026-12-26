@@ -1,85 +1,46 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TabItem } from './tab-item';
+import { Ionicons } from '@expo/vector-icons';
+import { usePalette } from '../ui/theme-scope';
+import { Txt } from '../ui/txt';
+import { LEFT_TABS, RIGHT_TABS } from './constants';
+import { BottomNavigationProps, Tab } from './types';
 
-export type TabType = 'home' | 'expenses' | 'transactions' | 'networth' | 'more';
-
-interface BottomNavigationProps {
-  activeTab?: TabType;
-  onTabChange?: (tab: TabType) => void;
-  onPressAdd?: () => void;
-}
-
-export function BottomNavigation({
-  activeTab: controlledActiveTab,
-  onTabChange,
-  onPressAdd,
-}: BottomNavigationProps) {
+/** Sits below the screen instead of floating over it, so it never covers content. */
+export function BottomNavigation({ activeTab, onTabChange, onPressAdd }: BottomNavigationProps) {
   const insets = useSafeAreaInsets();
-  const [internalTab, setInternalTab] = useState<TabType>('home');
-  const activeTab = controlledActiveTab ?? internalTab;
+  const palette = usePalette();
 
-  const handleTabPress = (tab: TabType) => {
-    if (onTabChange) {
-      onTabChange(tab);
-    } else {
-      setInternalTab(tab);
-    }
+  const renderTab = (tab: Tab) => {
+    const isActive = tab.key === activeTab;
+    return (
+      <Pressable
+        key={tab.key}
+        onPress={() => onTabChange(tab.key)}
+        accessibilityRole="tab"
+        accessibilityLabel={tab.label}
+        accessibilityState={{ selected: isActive }}
+        className="h-full flex-1 items-center justify-center gap-0.5 active:opacity-60">
+        <Ionicons name={isActive ? tab.activeIcon : tab.icon} size={22} color={isActive ? palette.ink : palette.muted} />
+        <Txt variant="tab" tone={isActive ? 'ink' : 'muted'}>{tab.label}</Txt>
+      </Pressable>
+    );
   };
 
   return (
-    <View
-      className="absolute bottom-0 left-0 right-0 z-40 px-5 pointer-events-box-none items-center"
-      style={{ paddingBottom: Math.max(insets.bottom, 14) }}>
-      {/* Clean Floating Add Button Above Capsule Bar - No Overlap */}
-      <View className="mb-3.5 z-50 pointer-events-auto">
-        <Pressable
-          onPress={onPressAdd}
-          accessibilityLabel="Add New Transaction"
-          className="flex-row items-center gap-2 bg-emerald-500 px-5 py-3 rounded-full shadow-2xl shadow-emerald-500/50 border border-emerald-400/40 active:scale-95">
-          <Ionicons name="add-circle" size={20} color="#042F2E" />
-          <Text className="text-slate-950 text-[13px] font-extrabold tracking-wide">
-            Add Transaction
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* Evenly Spaced Floating Capsule Navigation Bar */}
-      <View className="w-full bg-slate-900/95 border border-slate-800/90 rounded-full shadow-2xl shadow-black flex-row justify-between items-center h-16 px-2">
-        <TabItem
-          tabKey="home"
-          label="Home"
-          iconActive="home"
-          iconInactive="home-outline"
-          activeTab={activeTab}
-          onSelect={handleTabPress}
-        />
-        <TabItem
-          tabKey="expenses"
-          label="Expenses"
-          iconActive="pie-chart"
-          iconInactive="pie-chart-outline"
-          activeTab={activeTab}
-          onSelect={handleTabPress}
-        />
-        <TabItem
-          tabKey="networth"
-          label="Net worth"
-          iconActive="trending-up"
-          iconInactive="trending-up-outline"
-          activeTab={activeTab}
-          onSelect={handleTabPress}
-        />
-        <TabItem
-          tabKey="more"
-          label="More"
-          iconActive="settings"
-          iconInactive="settings-outline"
-          activeTab={activeTab}
-          onSelect={handleTabPress}
-        />
+    <View className="border-t border-line bg-surface" style={{ paddingBottom: insets.bottom }}>
+      <View className="h-[64px] w-full max-w-[640px] flex-row items-center self-center px-2">
+        {LEFT_TABS.map(renderTab)}
+        <View className="flex-1 items-center">
+          <Pressable
+            onPress={onPressAdd}
+            accessibilityRole="button"
+            accessibilityLabel="Add transaction"
+            className="h-12 w-14 items-center justify-center rounded-2xl bg-brand active:opacity-80">
+            <Ionicons name="add" size={28} color={palette.onBrand} />
+          </Pressable>
+        </View>
+        {RIGHT_TABS.map(renderTab)}
       </View>
     </View>
   );

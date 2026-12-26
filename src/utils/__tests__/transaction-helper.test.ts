@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import {
   createNewTransaction,
-  updateSnapshotWithTransaction,
   calculateCurrentMonthStats,
 } from '../transaction-helper';
 import { Transaction } from '@/types/finance';
@@ -19,22 +18,7 @@ describe('transaction-helper', () => {
     expect(tx.title).toBe('Groceries');
     expect(tx.amount).toBe(1200);
     expect(tx.type).toBe('expense');
-    expect(tx.category).toBe('Food · Today');
-  });
-
-  it('updates snapshot correctly when adding income', () => {
-    const initialSnapshot = {
-      totalBalance: 1000,
-      monthlyChange: 1000,
-      income: 5000,
-      expenses: 4000,
-      saved: 1000,
-      savingsRate: 20,
-    };
-
-    const updated = updateSnapshotWithTransaction(initialSnapshot, 2000, 'income');
-    expect(updated.income).toBe(7000);
-    expect(updated.totalBalance).toBe(3000);
+    expect(tx.category).toBe('Food');
   });
 
   it('calculates zero values for empty transaction list', () => {
@@ -73,5 +57,21 @@ describe('transaction-helper', () => {
     expect(stats.snapshot.expenses).toBe(15000);
     expect(stats.snapshot.saved).toBe(35000);
     expect(stats.snapshot.savingsRate).toBe(70);
+  });
+
+  it('dates new transactions correctly after 2026', () => {
+    const input = { title: 'Tea', amount: 20, type: 'expense' as const, category: 'Food', emoji: '🍔' };
+    expect(createNewTransaction(input, new Date(2027, 0, 1)).date).toBe('2027-01-01');
+    expect(createNewTransaction({ ...input, date: '2026-12-24' }).date).toBe('2026-12-24');
+  });
+
+  it("does not take older spending off this month's budget when there is no income", () => {
+    const now = new Date(2026, 11, 26);
+    const spend = (date: string, amount: number): Transaction => ({ id: date, title: '', category: 'Food', amount, date, type: 'expense', iconBg: '' });
+    const list = [spend('2026-10-10', 42000), spend('2026-12-05', 1000)];
+    expect(calculateCurrentMonthStats(list, 50000, now).snapshot.totalBalance).toBe(49000);
+
+    const salary: Transaction = { ...spend('2026-10-01', 60000), type: 'income' };
+    expect(calculateCurrentMonthStats([...list, salary], 50000, now).snapshot.totalBalance).toBe(17000);
   });
 });
