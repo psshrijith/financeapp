@@ -47,20 +47,23 @@ A clean breakdown of all core features, analytical tools, category management, a
 ---
 
 ### 5. 📂 Backup File Import (`More`)
-- **Device Document Import**: Built-in file picker (`expo-document-picker`) to import `.json` or `.db` financial backup files directly from local storage or cloud drives.
+- **Device Document Import**: Built-in file picker (`expo-document-picker`) to import transactions from a `.json` file. It shows how many it found and asks before replacing yours.
 - **Demo Data Toggle**: Switch demo mode on/off to preview sample data or test clean app states.
 
 ---
 
-### 6. ➕ Add Transaction Modal
-- **Quick Record Entry**: Record new Income or Expense entries with Title, Amount, Category, and Emoji.
-- **Elevated Action Button**: Non-overlapping floating action button positioned above the navigation bar.
+### 6. ➕ Add, Edit and Delete Transactions
+- **Quick Record Entry**: Record new Income or Expense entries with an amount, category, date and optional note.
+- **Edit or delete**: Tap any transaction to see it, then choose Edit or Delete.
+- **Add button**: In the middle of the bottom bar on every screen.
 
 ---
 
 ### 7. 🎨 Mobile Design System
-- **Emerald Green Theme**: Styled with primary accent `#10B981` on dark slate background (`#090D16`).
-- **Floating Bottom Bar**: Ultra-rounded navigation bar for seamless tab switching between Overview, Expenses, Net Worth, and More.
+- **Colors**: Cool neutrals with one electric blue, in Light, Dark and Black themes. All colors live in `src/constants/palette.ts`.
+- **Bottom bar**: Home, Expenses, Add, Net worth and Settings. It sits below the content and never covers it.
+- **Spending chart**: Total expenses for the last 7 days, this month or this year, compared with your budget.
+- **App icon**: The source is `assets/images/icon.svg`. The PNG files are made from it.
 
 ---
 

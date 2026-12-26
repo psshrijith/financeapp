@@ -1,139 +1,86 @@
-import React from 'react';
-import { View, Text, ScrollView, Pressable, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { ACCOUNT_TYPES } from '@/constants/account-types';
 import { AccountItem } from '@/types/finance';
+import { formatMoney } from '@/utils/money';
+import { Button, TextButton } from '../ui/button';
+import { DetailSheet } from '../ui/detail-sheet';
+import { MoneyRow } from '../ui/money-row';
+import { EmptyState, ScreenHeader, ScrollScreen, Section } from '../ui/screen';
+import { BigNumber } from '../ui/big-number';
+import { Txt } from '../ui/txt';
 import { NetWorthInsights } from './net-worth-insights';
+import { NetWorthPageProps } from './types';
 
-import { AppThemeMode } from '../more/theme-modal';
-
-interface NetWorthPageProps {
-  userAccounts?: AccountItem[];
-  onOpenAddAccountModal?: () => void;
-  onDeleteAccount?: (accId: string) => void;
-  themeMode?: AppThemeMode;
+function typeLabel(account: AccountItem): string {
+  return ACCOUNT_TYPES.find((t) => t.type === account.type)?.label ?? account.categoryName;
 }
 
-export function NetWorthPage({
-  userAccounts = [],
-  onOpenAddAccountModal,
-  onDeleteAccount,
-  themeMode = 'dim',
-}: NetWorthPageProps) {
-  const safeAreaInsets = useSafeAreaInsets();
+export function NetWorthPage({ accounts, onAddAccount, onDeleteAccount }: NetWorthPageProps) {
+  const [selected, setSelected] = useState<AccountItem | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const assetsSum = userAccounts.reduce(
-    (acc, a) => (a.amount > 0 ? acc + a.amount : acc),
-    0
-  );
-  const liabilitiesSum = userAccounts.reduce(
-    (acc, a) => (a.amount < 0 ? acc + Math.abs(a.amount) : acc),
-    0
-  );
-  const totalNetWorth = assetsSum - liabilitiesSum;
-
-  const containerPadding = {
-    paddingTop: safeAreaInsets.top + 8,
-    paddingBottom: safeAreaInsets.bottom + 100,
-  };
-
-  const bgClass = themeMode === 'lights-out' ? 'bg-black' : 'bg-slate-950';
+  const assets = accounts.reduce((sum, a) => sum + Math.max(0, a.amount), 0);
+  const debts = accounts.reduce((sum, a) => sum + Math.max(0, -a.amount), 0);
+  const sorted = [...accounts].sort((a, b) => b.amount - a.amount);
 
   return (
-    <ScrollView
-      className={`flex-1 ${bgClass}`}
-      contentContainerStyle={[{ paddingHorizontal: 20 }, containerPadding]}
-      showsVerticalScrollIndicator={false}>
-      {/* 1. Header & Add Button */}
-      <View className="flex-row justify-between items-center mb-6">
-        <View>
-          <Text className="text-[24px] font-bold text-white tracking-tight">Net worth</Text>
-          <Text className="text-[13px] text-slate-400 font-normal mt-0.5">
-            Everything you own, minus what you owe
-          </Text>
-        </View>
-        <Pressable
-          onPress={onOpenAddAccountModal}
-          className="flex-row items-center gap-1.5 bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 rounded-xl active:opacity-80">
-          <Ionicons name="add" size={16} color="#34D399" />
-          <Text className="text-xs font-bold text-emerald-400">Add Account</Text>
-        </Pressable>
-      </View>
+    <>
+      <ScrollScreen>
+        <ScreenHeader title="Net worth" action={accounts.length > 0 ? <TextButton label="Add account" onPress={onAddAccount} /> : null} />
 
-      {/* Hero Net Worth Summary */}
-      <View className="mb-6 bg-slate-900/60 border border-slate-800/60 rounded-3xl p-5">
-        <Text className="text-[13px] text-slate-400 font-medium mb-1">Total net worth</Text>
-        <Text
-          className="text-[36px] font-bold text-white tracking-tight leading-none"
-          style={{ fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' }}>
-          ₹{totalNetWorth.toLocaleString('en-IN')}
-        </Text>
-
-        <View className="flex-row gap-3 mt-5 pt-4 border-t border-slate-800/60">
-          <View className="flex-1">
-            <Text className="text-[12px] text-slate-400 font-medium mb-0.5">Assets</Text>
-            <Text className="text-[17px] font-bold text-emerald-400">
-              ₹{assetsSum.toLocaleString('en-IN')}
-            </Text>
-          </View>
-          <View className="flex-1">
-            <Text className="text-[12px] text-slate-400 font-medium mb-0.5">Liabilities</Text>
-            <Text className="text-[17px] font-bold text-amber-500">
-              ₹{liabilitiesSum.toLocaleString('en-IN')}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Asset Contribution Graph & Insights */}
-      <NetWorthInsights userAccounts={userAccounts} assetsSum={assetsSum} />
-
-      {/* 3. Accounts Breakdown */}
-      <View className="mb-8">
-        <Text className="text-[17px] font-semibold text-white mb-3">Your Accounts & Assets</Text>
-
-        {userAccounts.length === 0 ? (
-          <View className="py-8 items-center justify-center border border-dashed border-slate-800/80 rounded-2xl bg-slate-900/30 px-4">
-            <Text className="text-[28px] mb-2">🏦</Text>
-            <Text className="text-[15px] font-semibold text-slate-200">No accounts added yet</Text>
-            <Text className="text-[12px] text-slate-400 font-normal mt-1 text-center mb-4">
-              Add your bank accounts, cash, fixed deposits, or mutual funds to track your net worth
-            </Text>
-            <Pressable
-              onPress={onOpenAddAccountModal}
-              className="bg-emerald-500 px-4 py-2.5 rounded-xl active:opacity-90">
-              <Text className="text-slate-950 font-bold text-xs">+ Add First Account</Text>
-            </Pressable>
-          </View>
+        {accounts.length === 0 ? (
+          <EmptyState title="Add your first account" message="Add bank accounts, cash, investments and loans to see what you’re worth overall.">
+            <Button label="Add account" onPress={onAddAccount} />
+          </EmptyState>
         ) : (
-          <View className="bg-slate-900/40 border border-slate-800/40 rounded-2xl p-4 divide-y divide-slate-800/40">
-            {userAccounts.map((acc) => (
-              <View key={acc.id} className="flex-row justify-between items-center py-3">
-                <View className="flex-row items-center gap-3 flex-1">
-                  <Text className="text-xl">{acc.emoji}</Text>
-                  <View>
-                    <Text className="text-[15px] font-semibold text-white">{acc.name}</Text>
-                    <Text className="text-[12px] text-slate-400 mt-0.5">{acc.categoryName}</Text>
-                  </View>
+          <>
+            <View className="mb-9">
+              <Txt variant="small" tone="muted">What you own, minus what you owe</Txt>
+              <BigNumber value={formatMoney(assets - debts, { whole: true })} />
+              <View className="mt-4 flex-row gap-3">
+                <View className="flex-1 rounded-3xl bg-surface p-4">
+                  <Txt variant="small" tone="muted">Own</Txt>
+                  <Txt variant="figure" tone="positive" numberOfLines={1} adjustsFontSizeToFit>{formatMoney(assets, { whole: true })}</Txt>
                 </View>
-
-                <View className="flex-row items-center gap-3">
-                  <Text className={`text-[15px] font-bold ${acc.amount < 0 ? 'text-amber-500' : 'text-white'}`}>
-                    {acc.amount < 0 ? `-₹${Math.abs(acc.amount).toLocaleString('en-IN')}` : `₹${acc.amount.toLocaleString('en-IN')}`}
-                  </Text>
-                  {onDeleteAccount && (
-                    <Pressable onPress={() => onDeleteAccount(acc.id)} className="p-1 active:opacity-60">
-                      <Ionicons name="trash-outline" size={16} color="#F87171" />
-                    </Pressable>
-                  )}
+                <View className="flex-1 rounded-3xl bg-surface p-4">
+                  <Txt variant="small" tone="muted">Owe</Txt>
+                  <Txt variant="figure" tone={debts > 0 ? 'danger' : 'ink'} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(debts, { whole: true })}</Txt>
                 </View>
               </View>
-            ))}
-          </View>
+            </View>
+
+            <NetWorthInsights accounts={accounts} assets={assets} />
+
+            <Section title="Accounts">
+              {sorted.map((account) => (
+                <MoneyRow
+                  key={account.id}
+                  emoji={account.emoji}
+                  title={account.name}
+                  detail={typeLabel(account)}
+                  amount={formatMoney(account.amount)}
+                  tone={account.amount < 0 ? 'danger' : 'ink'}
+                  onPress={() => { setSelected(account); setIsOpen(true); }}
+                />
+              ))}
+            </Section>
+          </>
         )}
-      </View>
-    </ScrollView>
+      </ScrollScreen>
+
+      {selected ? (
+        <DetailSheet
+          visible={isOpen}
+          title={selected.name}
+          amount={formatMoney(selected.amount)}
+          tone={selected.amount < 0 ? 'danger' : 'ink'}
+          rows={[{ label: 'Type', value: typeLabel(selected) }]}
+          actionLabel="Delete account"
+          onAction={() => onDeleteAccount(selected.id)}
+          onClose={() => setIsOpen(false)}
+        />
+      ) : null}
+    </>
   );
 }
-
-export default NetWorthPage;

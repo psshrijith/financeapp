@@ -1,9 +1,11 @@
 import '../global.css';
 import { useEffect } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { FamiljenGrotesk_400Regular } from '@expo-google-fonts/familjen-grotesk/400Regular';
+import { FamiljenGrotesk_500Medium } from '@expo-google-fonts/familjen-grotesk/500Medium';
+import { FamiljenGrotesk_700Bold } from '@expo-google-fonts/familjen-grotesk/700Bold';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 
 import { Stack } from 'expo-router';
@@ -16,15 +18,18 @@ configureReanimatedLogger({
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts({ FamiljenGrotesk_400Regular, FamiljenGrotesk_500Medium, FamiljenGrotesk_700Bold });
+  const isReady = fontsLoaded || fontError !== null;
 
   useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+    if (isReady) SplashScreen.hideAsync();
+  }, [isReady]);
+
+  // Keep the splash screen up until the font is ready. If it fails, carry on with the system font.
+  if (!isReady) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+    <ThemeProvider value={DefaultTheme}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { flex: 1, width: '100%', height: '100%' } }} />
     </ThemeProvider>
   );

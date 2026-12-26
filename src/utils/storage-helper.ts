@@ -66,3 +66,8 @@ export function saveToStorage<T>(key: string, value: T): void {
     console.warn(`Error saving key ${key} to storage:`, e);
   }
 }
+
+export async function removeFromStorage(key: string): Promise<void> {
+  if (isWeb) window.localStorage.removeItem(key);
+  else await FileSystem.deleteAsync(getStorageFilePath(key), { idempotent: true });
+}
