@@ -37,16 +37,6 @@ export function DataSettings(props: DataSettingsProps) {
     <>
       <SettingGroup title="Data">
         <SettingRow icon="document-outline" label="Import a file" detail="JSON backups only" onPress={async () => showImport(await pickBackupFile())} />
-        <SettingRow
-          icon="cloud-download-outline"
-          label="Load built-in backup"
-          onPress={() => ask({
-            title: 'Load the built-in backup?',
-            message: `This replaces the ${saved} saved now. You can’t undo this.`,
-            actionLabel: 'Replace my transactions',
-            onAction: props.onRestoreBackup,
-          })}
-        />
         {props.transactionCount > 0 ? (
           <SettingRow
             icon="trash-outline"

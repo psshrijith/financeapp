@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { BACKUP_CATEGORIES, CategoryItem } from '@/constants/categories';
 import { DEFAULT_BUDGET, NO_ACCOUNTS, NO_TRANSACTIONS } from '@/constants/defaults';
 import { DUMMY_FINANCIAL_SNAPSHOT, DUMMY_RECENT_TRANSACTIONS, DUMMY_SPENDING_CATEGORIES } from '@/data/dummy-finance-data';
-import { RESTORED_TRANSACTIONS } from '@/data/restored-data-loader';
 import { AccountItem, Transaction, TransactionInput } from '@/types/finance';
 import { toAccent, toThemeMode } from '@/utils/theme';
 import { calculateCurrentMonthStats, createNewTransaction } from '@/utils/transaction-helper';
@@ -62,7 +61,6 @@ export function useFinanceAppState() {
     handleUpdateTransaction: (id: string, input: TransactionInput) =>
       setUserTransactions((prev) => prev.map((t) => (t.id === id ? { ...t, ...input } : t))),
     handleDeleteTransaction: (id: string) => setUserTransactions((prev) => prev.filter((t) => t.id !== id)),
-    handleRestoreBackup: () => replaceTransactions(RESTORED_TRANSACTIONS),
     handleImportTransactions: replaceTransactions,
     handleClearTransactions: () => setUserTransactions([]),
 

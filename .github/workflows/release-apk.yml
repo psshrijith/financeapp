@@ -1,0 +1,34 @@
+name: Publish APK
+
+# Puts an APK built by Expo on the Releases page, where the README button points.
+# To publish a new one: raise "version" in app.json, paste the APK link from Expo
+# into .github/apk-url.txt, and push to main.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/apk-url.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the APK from Expo
+        run: |
+          curl --fail --location --retry 5 --retry-all-errors --output finance-pro.apk "$(cat .github/apk-url.txt)"
+          unzip -tq finance-pro.apk
+
+      - name: Publish it as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="app-$(jq -r .expo.version app.json)"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" finance-pro.apk --clobber
+          else
+            gh release create "$TAG" finance-pro.apk --target "$GITHUB_SHA" --latest --title "Finance Pro ${TAG#app-}" --notes "Android app. Download finance-pro.apk and open it on your phone."
+          fi

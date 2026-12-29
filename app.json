@@ -2,7 +2,7 @@
   "expo": {
     "name": "Finance Pro",
     "slug": "finance-app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "financeapp",
@@ -19,6 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.shrijithps.financeapp",
+      "versionCode": 2,
       "enableProguardInReleaseBuilds": true,
       "enableShrinkResourcesInReleaseBuilds": true
     },

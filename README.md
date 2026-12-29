@@ -1,31 +1,28 @@
-# 🟢 Finance Pro - App Feature Guide
+# Finance Pro
 
-A clean breakdown of all core features, analytical tools, category management, and backup import capabilities in **Finance Pro**.
+A simple expense tracker for Android. Your budget is a tank of water that drains as you spend.
 
----
+![Home, Expenses and the dark theme](docs/screens.png)
 
-## 📱 Core App Features
-
-### 1. 📅 Real-Time Monthly Cash Flow Dashboard (`Overview`)
-- **Dynamic Time-Aware Greeting**: Automatically displays `Good morning 👋`, `Good afternoon 👋`, or `Good evening 👋` based on local device time.
-- **Net Cash Balance**: Calculates real-time total net balance (total income minus total expenses) across recorded transactions.
-- **Active Month Performance**:
-  - **Monthly Income**: Earnings credited during the active month.
-  - **Monthly Expenses**: Outgoing expenses incurred during the active month.
-  - **Monthly Savings**: Net positive savings (`Income - Expenses`).
-  - **Savings Rate Percentage**: Automatically calculates active month savings percentage `(Savings / Income) * 100%`.
-- **Monthly Category Breakdown**: Displays category spending totals and visual progress bars strictly for the active month.
-- **Recent Transactions Timeline**: Real-time list of recent income and expense transactions sorted by date.
+Everything you add stays on your phone. There is no account and no server.
 
 ---
 
-### 2. 📊 Multi-Year Expense Analytics (`Expenses`)
-- **Period Filter Selectors**:
-  - **Year Filter**: Select specific years or view `All Years`.
-  - **Month Filter**: Select specific months (`Jan` - `Dec`) or view `All Months`.
-- **Dynamic Timeframe Calculations**: Instantly recalculates total income, expenses, transaction counts, and category percentage contributions for any selected period.
-- **Top Expense Highlight Banner**: Automatically identifies your highest expense category and percentage contribution for the selected period.
-- **Category Progress Bar Graphs**: Visual horizontal progress bars comparing spending percentages across all categories.
+## 📱 Features
+
+### 1. 💧 Home
+- **Budget tank**: Shows what is left of this month's budget. The water drops each time you spend.
+- **Spent**: Your totals for the last 7 days, this month and this year, side by side.
+- **Recent days**: A day with several transactions is one line. Tap it to see them all.
+- **A finance quote**: A new one each time you open the app.
+
+---
+
+### 2. 📊 Expenses
+- **Any period**: Move between months, or choose a whole year or all time.
+- **Chart**: Touch a bar to read its amount.
+- **Budget**: What is left this month, and an option to move unspent money.
+- **By category and by day**: See where the money went, and open any day.
 
 ---
 
@@ -62,7 +59,6 @@ A clean breakdown of all core features, analytical tools, category management, a
 ### 7. 🎨 Mobile Design System
 - **Colors**: Choose Light, Dark or Black, and one of ten colors in Settings. All colors live in `src/constants/palette.ts`.
 - **Bottom bar**: Home, Expenses, Add, Net worth and Settings. It sits below the content and never covers it.
-- **Home**: Your monthly budget as a tank of water that drains as you spend, with a new finance quote each time you open the app (`src/constants/quotes.ts`), then your totals for the last 7 days, this month and this year, and recent days. A day with several transactions is one line that opens on tap. The chart and categories are on the Expenses screen.
 - **App icon**: The source is `assets/images/icon.svg`. The PNG files are made from it.
 
 ---

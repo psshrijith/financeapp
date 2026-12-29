@@ -43,7 +43,6 @@ export function LandingPage() {
             <MorePage
               useDemoData={state.useDemoData}
               onToggleDemoData={state.setUseDemoData}
-              onRestoreBackup={state.handleRestoreBackup}
               onImport={state.handleImportTransactions}
               onClearTransactions={state.handleClearTransactions}
               onManageCategories={() => state.setIsCategoryModalVisible(true)}

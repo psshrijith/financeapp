@@ -4,7 +4,6 @@ import { Accent, AppThemeMode } from '@/types/theme';
 
 export interface DataSettingsProps {
   transactionCount: number;
-  onRestoreBackup: () => void;
   onImport: (transactions: Transaction[]) => void;
   onClearTransactions: () => void;
   useDemoData: boolean;
