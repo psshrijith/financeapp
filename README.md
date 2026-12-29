@@ -6,6 +6,18 @@ A simple expense tracker for Android. Your budget is a tank of water that drains
 
 Everything you add stays on your phone. There is no account and no server.
 
+## ⬇️ Download for Android
+
+[![Download the APK](https://img.shields.io/badge/Download-Android_APK-0B7285?style=for-the-badge&logo=android&logoColor=white)](https://github.com/psshrijith/financeapp/releases/latest/download/finance-pro.apk)
+
+Needs Android 7 or newer. The file is about 113 MB.
+
+1. Tap the button on your phone to download `finance-pro.apk`.
+2. Open the file. If Android asks, allow your browser to install apps. It asks because the app is not from the Play Store.
+3. Tap **Install**.
+
+To update later, install the new APK over the old one. Your data stays. Older versions are on the [Releases page](https://github.com/psshrijith/financeapp/releases).
+
 ---
 
 ## 📱 Features
