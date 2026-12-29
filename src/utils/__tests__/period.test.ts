@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { Transaction } from '@/types/finance';
 import { formatDay, toIsoDate } from '../date';
-import { availableYears, buildSpendBars, filterByPeriod, groupExpensesByDay, lastSevenDays, newestFirst, periodLabel, spendingFor, stepPeriod } from '../period';
+import { availableYears, buildSpendBars, filterByPeriod, groupByDay, newestFirst, periodLabel, recentDays, spentIn, stepPeriod } from '../period';
 
 const now = new Date(2026, 11, 26);
 const tx = (id: string, date: string, amount = 100, type: Transaction['type'] = 'expense'): Transaction => ({
@@ -42,32 +42,29 @@ describe('period', () => {
   it('names days and puts undated rows last', () => {
     expect(formatDay('2026-12-25', now)).toBe('Yesterday');
     expect(formatDay('2025-12-01', now)).toBe('1 Dec 2025');
-    expect(groupExpensesByDay([tx('c', '1'), tx('b', '2025-12-01'), tx('a', '2026-12-01')], now).map((g) => g.dateLabel)).toEqual([
+    expect(groupByDay([tx('c', '1'), tx('b', '2025-12-01'), tx('a', '2026-12-01')], now).map((g) => g.dateLabel)).toEqual([
       '1 Dec', '1 Dec 2025', 'No date',
     ]);
   });
 
-  it('covers the last 7 days across a month boundary', () => {
-    const days = lastSevenDays([tx('a', '2026-11-29', 40), tx('b', 'Today', 79), tx('c', '2026-11-20', 9)], new Date(2026, 11, 2));
-    expect(days.map((d) => d.amount)).toEqual([0, 0, 0, 40, 0, 0, 79]);
-    expect(days[3].label).toBe('Sun, 29 Nov');
-    expect(days[6].label).toBe('Today');
-  });
-
-  it('sums the month by week and the year by month', () => {
-    const month = spendingFor('month', list, now);
-    expect(month.bars.map((b) => b.tick)).toEqual(['1–7', '8–14', '15–21', '22–28', '29–31']);
-    expect(month.bars.map((b) => b.amount)).toEqual([100, 0, 0, 25, 0]);
-    expect(month.current).toBe(3);
-
-    const year = spendingFor('year', list, now);
-    expect(year.title).toBe('2026');
-    expect(year.bars[11].amount).toBe(125);
-    expect(year.current).toBe(11);
+  it('adds up expenses for the last 7 days, this month and this year', () => {
+    const rows = [tx('a', 'Today', 79), tx('b', '2026-11-26', 40), tx('c', '2026-11-25', 9), tx('d', '2025-12-02', 500), tx('e', '1', 700), tx('f', 'Today', 900, 'income')];
+    const day = new Date(2026, 11, 2);
+    expect(spentIn('week', rows, day)).toEqual({ label: 'Last 7 days', amount: 119 });
+    expect(spentIn('month', rows, day)).toEqual({ label: 'December', amount: 79 });
+    expect(spentIn('year', rows, day)).toEqual({ label: '2026', amount: 128 });
   });
 
   it('writes dates in local time', () => {
     expect(toIsoDate(new Date(2027, 0, 1, 0, 30))).toBe('2027-01-01');
+  });
+
+  it('adds up spending and income for each day', () => {
+    const rows = [tx('a', 'Yesterday', 40), tx('b', '2026-12-25', 60), tx('c', '2026-12-25', 900, 'income'), tx('d', '1')];
+    const [day] = recentDays(rows, 5, now);
+    expect(recentDays(rows, 5, now)).toHaveLength(1);
+    expect(day).toMatchObject({ dateLabel: 'Yesterday', spent: 100, income: 900 });
+    expect(day.items.map((t) => t.id)).toEqual(['a', 'b', 'c']);
   });
 
   it('sorts by date and keeps the order within a day', () => {

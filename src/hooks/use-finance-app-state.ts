@@ -4,7 +4,7 @@ import { DEFAULT_BUDGET, NO_ACCOUNTS, NO_TRANSACTIONS } from '@/constants/defaul
 import { DUMMY_FINANCIAL_SNAPSHOT, DUMMY_RECENT_TRANSACTIONS, DUMMY_SPENDING_CATEGORIES } from '@/data/dummy-finance-data';
 import { RESTORED_TRANSACTIONS } from '@/data/restored-data-loader';
 import { AccountItem, Transaction, TransactionInput } from '@/types/finance';
-import { toThemeMode } from '@/utils/theme';
+import { toAccent, toThemeMode } from '@/utils/theme';
 import { calculateCurrentMonthStats, createNewTransaction } from '@/utils/transaction-helper';
 import { usePasscodeLock } from './use-passcode-lock';
 import { useSavedState } from './use-saved-state';
@@ -13,12 +13,12 @@ export function useFinanceAppState() {
   const lock = usePasscodeLock();
 
   const [savedTheme, setThemeMode] = useSavedState<string>('app_theme_mode', 'light');
+  const [savedAccent, setAccent] = useSavedState<string>('app_accent', 'ocean');
   const [monthlyBudget, setMonthlyBudget] = useSavedState('app_monthly_budget', DEFAULT_BUDGET);
   const [managedCategories, setManagedCategories] = useSavedState('app_categories', BACKUP_CATEGORIES);
   const [userTransactions, setUserTransactions] = useSavedState('app_transactions', NO_TRANSACTIONS);
   const [userAccounts, setUserAccounts] = useSavedState('app_accounts', NO_ACCOUNTS);
 
-  const [showCategorySplit, setShowCategorySplit] = useState(true);
   const [useDemoData, setUseDemoData] = useState(false);
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
@@ -41,8 +41,8 @@ export function useFinanceAppState() {
   return {
     ...lock,
 
-    themeMode: toThemeMode(savedTheme), setThemeMode,
-    showCategorySplit, setShowCategorySplit, useDemoData, setUseDemoData,
+    themeMode: toThemeMode(savedTheme), setThemeMode, accent: toAccent(savedAccent), setAccent,
+    useDemoData, setUseDemoData,
     isAddModalVisible, setIsAddModalVisible, isCategoryModalVisible, setIsCategoryModalVisible,
     isAddAccountModalVisible, setIsAddAccountModalVisible, isSetBudgetModalVisible, setIsSetBudgetModalVisible,
     isRolloverModalVisible, setIsRolloverModalVisible,

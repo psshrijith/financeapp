@@ -9,17 +9,17 @@ export const TRANSACTION_TYPES: { value: TransactionType; label: string }[] = [
 export const NO_CATEGORY = { id: 'other', name: 'Other', emoji: '📦' };
 
 export const LEFT_TABS: Tab[] = [
-  { key: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
-  { key: 'expenses', label: 'Expenses', icon: 'bar-chart-outline', activeIcon: 'bar-chart' },
+  { key: 'home', label: 'Home' },
+  { key: 'expenses', label: 'Expenses' },
 ];
 
 export const RIGHT_TABS: Tab[] = [
-  { key: 'networth', label: 'Net worth', icon: 'wallet-outline', activeIcon: 'wallet' },
-  { key: 'more', label: 'Settings', icon: 'settings-outline', activeIcon: 'settings' },
+  { key: 'networth', label: 'Net worth' },
+  { key: 'more', label: 'Settings' },
 ];
 
-export const SPEND_RANGES: { value: SpendRange; label: string }[] = [
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-  { value: 'year', label: 'Year' },
-];
+export const SPEND_RANGES: SpendRange[] = ['week', 'month', 'year'];
+
+export const RECENT_DAYS = 5;
+
+export const TANK_HEIGHT = 372;

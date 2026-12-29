@@ -1,5 +1,5 @@
-import { DAY_NAMES, LONG_MONTH_NAMES, MONTH_NAMES } from '@/constants/dates';
-import { DayGroup, Period, SpendBar, SpendRange, SpendSummary, Transaction } from '@/types/finance';
+import { LONG_MONTH_NAMES, MONTH_NAMES } from '@/constants/dates';
+import { DayGroup, Period, SpendBar, SpendRange, Transaction } from '@/types/finance';
 import { formatDay, parseTransactionDate } from './date';
 
 export function currentPeriod(now: Date = new Date()): Period {
@@ -73,55 +73,36 @@ export function buildSpendBars(transactions: Transaction[], period: Period, now:
   return bars;
 }
 
-/** Expenses for each of the last 7 days, ending today. */
-export function lastSevenDays(transactions: Transaction[], now: Date = new Date()): SpendBar[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
-    const amount = transactions.reduce(
-      (sum, t) => (t.type === 'expense' && parseTransactionDate(t.date, now)?.getTime() === day.getTime() ? sum + t.amount : sum),
-      0
-    );
-    return { label: i === 6 ? 'Today' : `${DAY_NAMES[day.getDay()]}, ${day.getDate()} ${MONTH_NAMES[day.getMonth()]}`, tick: DAY_NAMES[day.getDay()], amount };
-  });
+/** Total expenses for the last 7 days, this month or this year. */
+export function spentIn(range: SpendRange, transactions: Transaction[], now: Date = new Date()): { label: string; amount: number } {
+  const { year, month } = currentPeriod(now);
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  const inRange = {
+    week: () => transactions.filter((t) => (parseTransactionDate(t.date, now) ?? 0) >= weekStart),
+    month: () => filterByPeriod(transactions, { year, month }, now),
+    year: () => filterByPeriod(transactions, { year, month: null }, now),
+  }[range]();
+  const label = { week: 'Last 7 days', month: LONG_MONTH_NAMES[now.getMonth()], year: String(year) }[range];
+  return { label, amount: inRange.reduce((sum, t) => (t.type === 'expense' ? sum + t.amount : sum), 0) };
 }
 
-/** What Home shows: the last 7 days, this month by week, or this year by month. */
-export function spendingFor(range: SpendRange, transactions: Transaction[], now: Date = new Date()): SpendSummary {
-  const period = currentPeriod(now);
-  if (range === 'week') {
-    return { title: 'last 7 days', bars: lastSevenDays(transactions, now), current: 6, budgetLabel: 'daily budget', budgetShare: 1 / 30 };
-  }
-  if (range === 'year') {
-    const year = { ...period, month: null };
-    return { title: periodLabel(year), bars: buildSpendBars(transactions, year, now), current: now.getMonth(), budgetLabel: 'monthly budget', budgetShare: 1 };
-  }
-
-  const days = buildSpendBars(transactions, period, now);
-  const bars: SpendBar[] = [];
-  for (let start = 0; start < days.length; start += 7) {
-    const week = days.slice(start, start + 7);
-    const dates = week.length > 1 ? `${start + 1}–${start + week.length}` : `${start + 1}`;
-    bars.push({
-      label: `${dates} ${MONTH_NAMES[now.getMonth()]}`,
-      tick: dates,
-      amount: week.reduce((sum, day) => sum + day.amount, 0),
-    });
-  }
-  return { title: periodLabel(period), bars, current: Math.floor((now.getDate() - 1) / 7), budgetLabel: 'weekly budget', budgetShare: 7 / 30 };
-}
-
-/** Expenses grouped by day, newest day first, rows without a date last. */
-export function groupExpensesByDay(transactions: Transaction[], now: Date = new Date()): DayGroup[] {
+/** Grouped by day, newest day first, rows without a date last. */
+export function groupByDay(transactions: Transaction[], now: Date = new Date()): DayGroup[] {
   const groups = new Map<string, DayGroup>();
   newestFirst(transactions, now).forEach((t) => {
-    if (t.type !== 'expense') return;
     const dateLabel = formatDay(t.date, now);
-    const group = groups.get(dateLabel) ?? { dateLabel, total: 0, items: [] };
-    group.total += t.amount;
+    const group = groups.get(dateLabel) ?? { dateLabel, spent: 0, income: 0, items: [] };
+    if (t.type === 'income') group.income += t.amount;
+    else group.spent += t.amount;
     group.items.push(t);
     groups.set(dateLabel, group);
   });
   return [...groups.values()];
+}
+
+/** The latest days that have transactions. Leaves out rows without a date, because they can't be recent. */
+export function recentDays(transactions: Transaction[], count: number, now: Date = new Date()): DayGroup[] {
+  return groupByDay(transactions.filter((t) => parseTransactionDate(t.date, now)), now).slice(0, count);
 }
 
 /** Sorted by date. Rows on the same day keep their order, and rows without a date go last. */

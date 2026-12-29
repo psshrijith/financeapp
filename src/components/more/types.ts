@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Transaction } from '@/types/finance';
-import { AppThemeMode } from '@/types/theme';
+import { Accent, AppThemeMode } from '@/types/theme';
 
 export interface DataSettingsProps {
   transactionCount: number;
@@ -11,15 +11,18 @@ export interface DataSettingsProps {
   onToggleDemoData: (value: boolean) => void;
 }
 
-export interface MorePageProps extends PrivacySettingsProps, DataSettingsProps {
+export interface AppearanceSettingsProps {
   themeMode: AppThemeMode;
   onSelectTheme: (mode: AppThemeMode) => void;
+  accent: Accent;
+  onSelectAccent: (accent: Accent) => void;
+}
+
+export interface MorePageProps extends AppearanceSettingsProps, PrivacySettingsProps, DataSettingsProps {
   monthlyBudget: number;
   onSetMonthlyBudget: () => void;
   categoryCount: number;
   onManageCategories: () => void;
-  showCategorySplit: boolean;
-  onToggleCategorySplit: (value: boolean) => void;
 }
 
 export interface PrivacySettingsProps {

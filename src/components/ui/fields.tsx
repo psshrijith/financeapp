@@ -35,7 +35,6 @@ export function AmountField({ label, ...props }: FieldProps) {
           placeholderTextColor={palette.muted}
           selectionColor={palette.link}
           keyboardType="decimal-pad"
-          selectTextOnFocus
           {...props}
           style={noWebOutline}
           className="h-[66px] min-w-0 flex-1 font-sans-bd text-[46px] text-ink"

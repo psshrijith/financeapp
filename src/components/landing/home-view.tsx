@@ -1,34 +1,31 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { dailyAllowance } from '@/utils/budget';
-import { newestFirst } from '@/utils/period';
 import { Button, TextButton } from '../ui/button';
+import { Rise } from '../ui/rise';
 import { EmptyState, Section } from '../ui/screen';
 import { Txt } from '../ui/txt';
-import { MonthSummary } from './month-summary';
-import { SpendingOverview } from './spending-overview';
-import { CategoryTiles } from './spending-section';
-import { TodayHero } from './today-hero';
-import { TransactionRow } from './transaction-row';
+import { BudgetTank } from './budget-tank';
+import { RecentDays } from './recent-days';
+import { SpentTotals } from './spent-totals';
 import { HomeViewProps } from './types';
 
-export function HomeView({
-  isDemo, onExitDemo, snapshot, monthlyBudget, onEditBudget, showCategorySplit,
-  categories, transactions, onAddTransaction, onSeeAll, onOpenTransaction,
-}: HomeViewProps) {
+export function HomeView({ isDemo, onExitDemo, snapshot, monthlyBudget, onEditBudget, transactions, onAddTransaction, onSeeAll, onOpenTransaction }: HomeViewProps) {
   const [isHidden, setIsHidden] = useState(false);
+  // Without income there is no real balance to show, only a budget.
+  const hasIncome = transactions.some((t) => t.type === 'income');
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <TodayHero
-        allowance={dailyAllowance(monthlyBudget, snapshot.expenses, transactions)}
+      <BudgetTank
+        spent={snapshot.expenses}
         budget={monthlyBudget}
+        balance={hasIncome ? snapshot.totalBalance : null}
         isHidden={isHidden}
         onToggleHidden={() => setIsHidden(!isHidden)}
         onEditBudget={onEditBudget}
       />
 
-      <View className="w-full max-w-[640px] self-center px-5 pt-5">
+      <View className="w-full max-w-[640px] self-center px-5 pt-7">
         {isDemo ? (
           <View className="mb-5 flex-row items-center justify-between gap-3 px-1">
             <Txt variant="small" tone="muted" className="flex-1">You’re looking at sample data.</Txt>
@@ -36,30 +33,15 @@ export function HomeView({
           </View>
         ) : null}
 
-        <MonthSummary snapshot={snapshot} hasIncome={transactions.some((t) => t.type === 'income')} isHidden={isHidden} />
-
         {transactions.length === 0 ? (
-          <EmptyState title="Add your first transaction" message="Your week, categories and recent activity will show up here.">
+          <EmptyState title="Add your first transaction" message="Your recent activity will show up here.">
             <Button label="Add transaction" onPress={onAddTransaction} />
           </EmptyState>
         ) : (
           <>
-            <SpendingOverview transactions={transactions} monthlyBudget={monthlyBudget} isHidden={isHidden} />
-
-            {showCategorySplit ? (
-              <Section title="Where it went this month" action={<TextButton label="See all" onPress={onSeeAll} />}>
-                {categories.length > 0 ? (
-                  <CategoryTiles categories={categories} isHidden={isHidden} />
-                ) : (
-                  <Txt tone="muted">Nothing spent this month yet.</Txt>
-                )}
-              </Section>
-            ) : null}
-
+            <Rise order={1}><SpentTotals transactions={transactions} isHidden={isHidden} /></Rise>
             <Section title="Recent" action={<TextButton label="See all" onPress={onSeeAll} />}>
-              {newestFirst(transactions).slice(0, 5).map((tx) => (
-                <TransactionRow key={tx.id} transaction={tx} showDay isHidden={isHidden} onPress={onOpenTransaction} />
-              ))}
+              <RecentDays transactions={transactions} isHidden={isHidden} onOpenTransaction={onOpenTransaction} />
             </Section>
           </>
         )}

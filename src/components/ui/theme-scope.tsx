@@ -1,10 +1,10 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { View, ViewProps } from 'react-native';
 import { vars } from 'nativewind';
-import { PALETTES } from '@/constants/palette';
-import { AppThemeMode, Palette } from '@/types/theme';
+import { buildPalette } from '@/constants/palette';
+import { Accent, AppThemeMode, Palette } from '@/types/theme';
 
-const ThemeModeContext = createContext<AppThemeMode>('light');
+const PaletteContext = createContext<Palette>(buildPalette('light', 'ocean'));
 
 /** Tailwind reads "31 34 40" so that it can add opacity, as in bg-brand/20. */
 function toChannels(hex: string): string {
@@ -30,15 +30,14 @@ function toVars(p: Palette) {
   });
 }
 
-const THEME_VARS = { light: toVars(PALETTES.light), dark: toVars(PALETTES.dark), black: toVars(PALETTES.black) };
-
-export function ThemeModeProvider({ mode, children }: { mode: AppThemeMode; children: React.ReactNode }) {
-  return <ThemeModeContext.Provider value={mode}>{children}</ThemeModeContext.Provider>;
+export function ThemeProvider({ mode, accent, children }: { mode: AppThemeMode; accent: Accent; children: React.ReactNode }) {
+  const palette = useMemo(() => buildPalette(mode, accent), [mode, accent]);
+  return <PaletteContext.Provider value={palette}>{children}</PaletteContext.Provider>;
 }
 
 /** Raw colors, for things that can't take a className, such as icons and switches. */
 export function usePalette(): Palette {
-  return PALETTES[useContext(ThemeModeContext)];
+  return useContext(PaletteContext);
 }
 
 /**
@@ -46,6 +45,7 @@ export function usePalette(): Palette {
  * Each Modal needs its own, because on web a Modal is drawn outside the main tree.
  */
 export function ThemeScope({ style, ...props }: ViewProps) {
-  const mode = useContext(ThemeModeContext);
-  return <View {...props} style={[{ flex: 1 }, THEME_VARS[mode], style]} />;
+  const palette = usePalette();
+  const themeVars = useMemo(() => toVars(palette), [palette]);
+  return <View {...props} style={[{ flex: 1 }, themeVars, style]} />;
 }

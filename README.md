@@ -60,9 +60,9 @@ A clean breakdown of all core features, analytical tools, category management, a
 ---
 
 ### 7. 🎨 Mobile Design System
-- **Colors**: Cool neutrals with one electric blue, in Light, Dark and Black themes. All colors live in `src/constants/palette.ts`.
+- **Colors**: Choose Light, Dark or Black, and one of ten colors in Settings. All colors live in `src/constants/palette.ts`.
 - **Bottom bar**: Home, Expenses, Add, Net worth and Settings. It sits below the content and never covers it.
-- **Spending chart**: Total expenses for the last 7 days, this month or this year, compared with your budget.
+- **Home**: Your monthly budget as a tank of water that drains as you spend, with a new finance quote each time you open the app (`src/constants/quotes.ts`), then your totals for the last 7 days, this month and this year, and recent days. A day with several transactions is one line that opens on tap. The chart and categories are on the Expenses screen.
 - **App icon**: The source is `assets/images/icon.svg`. The PNG files are made from it.
 
 ---

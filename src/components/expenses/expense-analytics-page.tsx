@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { SectionList, View } from 'react-native';
+import { useOpenDays } from '@/hooks/use-open-days';
 import { Transaction } from '@/types/finance';
 import { formatMoney } from '@/utils/money';
-import { availableYears, buildSpendBars, currentPeriod, filterByPeriod, groupExpensesByDay, isSamePeriod, periodLabel } from '@/utils/period';
+import { availableYears, buildSpendBars, currentPeriod, filterByPeriod, groupByDay, isSamePeriod, periodLabel } from '@/utils/period';
 import { BudgetMeter } from '../landing/budget-meter';
+import { DayRow } from '../landing/day-row';
 import { CategoryBars } from '../landing/spending-section';
 import { TransactionRow } from '../landing/transaction-row';
 import { CategoryTotal } from '../landing/types';
@@ -29,6 +31,7 @@ function totalsByCategory(expenses: Transaction[]): CategoryTotal[] {
 
 export function ExpenseAnalyticsPage({ transactions, monthlyBudget, onSetMonthlyBudget, onMoveUnspent, onOpenTransaction }: ExpenseAnalyticsPageProps) {
   const [period, setPeriod] = useState(() => currentPeriod());
+  const { isOpen, toggle } = useOpenDays();
   const [showAllCategories, setShowAllCategories] = useState(false);
 
   const years = useMemo(() => availableYears(transactions), [transactions]);
@@ -41,9 +44,15 @@ export function ExpenseAnalyticsPage({ transactions, monthlyBudget, onSetMonthly
       count: expenses.length,
       categories: totalsByCategory(expenses),
       bars: buildSpendBars(inPeriod, period),
-      sections: groupExpensesByDay(expenses).map((day) => ({ title: day.dateLabel, total: day.total, data: day.items })),
+      days: groupByDay(expenses),
     };
   }, [transactions, period]);
+
+  // A day with one expense shows it directly. The others are empty until they are opened.
+  const sections = data.days.map((group) => {
+    const isSingle = group.items.length === 1;
+    return { group, isSingle, data: isSingle || isOpen(group.dateLabel) ? group.items : [] };
+  });
 
   const isCurrentMonth = isSamePeriod(period, currentPeriod());
   const hasMore = data.categories.length > TOP_CATEGORIES;
@@ -98,16 +107,17 @@ export function ExpenseAnalyticsPage({ transactions, monthlyBudget, onSetMonthly
       contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, width: '100%', maxWidth: 640, alignSelf: 'center' }}
       showsVerticalScrollIndicator={false}
       stickySectionHeadersEnabled={false}
-      sections={data.sections}
+      sections={sections}
       keyExtractor={(tx) => tx.id}
       ListHeaderComponent={header}
-      renderSectionHeader={({ section }) => (
-        <View className="flex-row justify-between pb-1 pt-5">
-          <Txt variant="small" tone="muted">{section.title}</Txt>
-          <Txt variant="small" tone="muted">{formatMoney(section.total)}</Txt>
+      renderSectionHeader={({ section: { group, isSingle } }) =>
+        isSingle ? null : <DayRow group={group} isOpen={isOpen(group.dateLabel)} onToggle={toggle} />
+      }
+      renderItem={({ item, section: { isSingle } }) => (
+        <View className={isSingle ? '' : 'pl-4'}>
+          <TransactionRow transaction={item} showDay={isSingle} onPress={onOpenTransaction} />
         </View>
       )}
-      renderItem={({ item }) => <TransactionRow transaction={item} onPress={onOpenTransaction} />}
     />
   );
 }

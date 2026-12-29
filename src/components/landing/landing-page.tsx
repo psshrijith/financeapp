@@ -5,7 +5,7 @@ import { useFinanceAppState } from '@/hooks/use-finance-app-state';
 import { ExpenseAnalyticsPage } from '../expenses/expense-analytics-page';
 import { MorePage } from '../more/more-page';
 import { NetWorthPage } from '../net-worth/net-worth-page';
-import { ThemeModeProvider, ThemeScope } from '../ui/theme-scope';
+import { ThemeProvider, ThemeScope } from '../ui/theme-scope';
 import { AppModals } from './app-modals';
 import { BottomNavigation } from './bottom-navigation';
 import { HomeView } from './home-view';
@@ -20,9 +20,9 @@ export function LandingPage() {
   };
 
   return (
-    <ThemeModeProvider mode={state.themeMode}>
+    <ThemeProvider mode={state.themeMode} accent={state.accent}>
       <ThemeScope>
-        {/* Home's header is blue in every theme, so it always needs light status bar icons. */}
+        {/* Home's header is a strong color in every theme, so it always needs light status bar icons. */}
         <StatusBar style={activeTab !== 'home' && state.themeMode === 'light' ? 'dark' : 'light'} />
         <View className="flex-1 bg-page">
           {activeTab === 'expenses' ? (
@@ -41,8 +41,6 @@ export function LandingPage() {
             />
           ) : activeTab === 'more' ? (
             <MorePage
-              showCategorySplit={state.showCategorySplit}
-              onToggleCategorySplit={state.setShowCategorySplit}
               useDemoData={state.useDemoData}
               onToggleDemoData={state.setUseDemoData}
               onRestoreBackup={state.handleRestoreBackup}
@@ -53,6 +51,8 @@ export function LandingPage() {
               monthlyBudget={state.monthlyBudget}
               themeMode={state.themeMode}
               onSelectTheme={state.setThemeMode}
+              accent={state.accent}
+              onSelectAccent={state.setAccent}
               categoryCount={state.managedCategories.length}
               transactionCount={state.userTransactionCount}
               isAppLockEnabled={state.isAppLockEnabled}
@@ -68,8 +68,6 @@ export function LandingPage() {
               snapshot={state.activeSnapshot}
               monthlyBudget={state.monthlyBudget}
               onEditBudget={() => state.setIsSetBudgetModalVisible(true)}
-              showCategorySplit={state.showCategorySplit}
-              categories={state.activeCategories}
               transactions={state.activeTransactions}
               onAddTransaction={handlePressAdd}
               onSeeAll={() => setActiveTab('expenses')}
@@ -85,8 +83,8 @@ export function LandingPage() {
         />
 
         <AppModals state={state} />
-    </ThemeScope>
-    </ThemeModeProvider>
+      </ThemeScope>
+    </ThemeProvider>
   );
 }
 

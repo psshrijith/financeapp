@@ -89,33 +89,14 @@ export interface SpendBar {
   amount: number;
 }
 
-export interface DailyAllowance {
-  /** Days left in the month, counting today */
-  daysLeft: number;
-  /** What's left of the month's budget. Negative when over. */
-  leftThisMonth: number;
-  spentToday: number;
-  /** What can still be spent today without eating into the other days. Negative when today's share is used up. */
-  leftToday: number;
-}
-
 export interface DayGroup {
   dateLabel: string;
-  total: number;
+  spent: number;
+  income: number;
   items: Transaction[];
 }
 
 export type SpendRange = 'week' | 'month' | 'year';
-
-export interface SpendSummary {
-  title: string;
-  bars: SpendBar[];
-  /** The bar that includes today */
-  current: number;
-  /** Name and size of the budget for one bar, as a share of the month's budget */
-  budgetLabel: string;
-  budgetShare: number;
-}
 
 /** What the add and edit forms produce. */
 export interface TransactionInput {
@@ -131,3 +112,8 @@ export type ImportResult =
   | { status: 'cancelled' }
   | { status: 'error'; message: string }
   | { status: 'ready'; transactions: Transaction[]; skipped: number };
+
+export interface Quote {
+  text: string;
+  author: string;
+}

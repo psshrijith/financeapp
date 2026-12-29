@@ -1,14 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
 import { CategoryItem } from '@/constants/categories';
-import { DailyAllowance, Transaction, TransactionInput } from '@/types/finance';
+import { DayGroup, Transaction, TransactionInput } from '@/types/finance';
 
 export type TabType = 'home' | 'expenses' | 'networth' | 'more';
 
 export interface Tab {
   key: TabType;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  activeIcon: keyof typeof Ionicons.glyphMap;
 }
 
 export interface BottomNavigationProps {
@@ -31,8 +28,6 @@ export interface HomeViewProps {
   snapshot: Snapshot;
   monthlyBudget: number;
   onEditBudget: () => void;
-  showCategorySplit: boolean;
-  categories: CategoryTotal[];
   transactions: Transaction[];
   onAddTransaction: () => void;
   onSeeAll: () => void;
@@ -59,14 +54,6 @@ export interface CategoryProps {
   isHidden?: boolean;
 }
 
-export interface TodayHeroProps {
-  allowance: DailyAllowance;
-  budget: number;
-  isHidden: boolean;
-  onToggleHidden: () => void;
-  onEditBudget: () => void;
-}
-
 export interface TransactionRowProps {
   transaction: Transaction;
   /** Leave off when the list already has day headings. */
@@ -82,12 +69,6 @@ export interface UnspentRolloverModalProps {
   onAddToBudget: () => void;
   onMoveToSavings: () => void;
   onClose: () => void;
-}
-
-export interface SpendingOverviewProps {
-  transactions: Transaction[];
-  monthlyBudget: number;
-  isHidden: boolean;
 }
 
 export interface AddTransactionModalProps {
@@ -120,8 +101,30 @@ export interface TransactionSheetProps {
   onClose: () => void;
 }
 
-export interface MonthSummaryProps {
-  snapshot: Snapshot;
-  hasIncome: boolean;
+export interface BudgetTankProps {
+  spent: number;
+  budget: number;
+  /** null when no income has been added */
+  balance: number | null;
   isHidden: boolean;
+  onToggleHidden: () => void;
+  onEditBudget: () => void;
+}
+
+export interface SpentTotalsProps {
+  transactions: Transaction[];
+  isHidden: boolean;
+}
+
+export interface DayRowProps {
+  group: DayGroup;
+  isOpen: boolean;
+  isHidden?: boolean;
+  onToggle: (day: string) => void;
+}
+
+export interface RecentDaysProps {
+  transactions: Transaction[];
+  isHidden: boolean;
+  onOpenTransaction: (transaction: Transaction) => void;
 }

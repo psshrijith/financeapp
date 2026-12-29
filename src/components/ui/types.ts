@@ -1,6 +1,8 @@
 import { TextInputProps, TextProps } from 'react-native';
 import { SpendBar } from '@/types/finance';
-import { TONES, VARIANTS } from './constants';
+import { ReactNode } from 'react';
+import { SharedValue } from 'react-native-reanimated';
+import { TAB_ICONS, TONES, VARIANTS } from './constants';
 
 export interface ButtonProps {
   label: string;
@@ -53,16 +55,13 @@ export interface TxtProps extends TextProps {
 
 export interface SpendChartProps {
   bars: SpendBar[];
-  /** The bar that includes today. Leave out to start on the highest bar. */
-  current?: number;
-  /** Draws a dashed line at the budget for the time one bar covers. */
-  budget?: { label: string; amount: number };
-  isHidden?: boolean;
 }
 
 export interface BigNumberProps {
   value: string;
   tone?: TxtTone;
+  /** The final text, when `value` is still counting. Keeps the size steady. */
+  fitTo?: string;
 }
 
 export interface DetailBodyProps {
@@ -90,4 +89,44 @@ export interface DateFieldProps {
 export interface MonthGridProps {
   value: Date;
   onPick: (date: Date) => void;
+}
+
+export interface TabIconProps {
+  name: keyof typeof TAB_ICONS;
+  isActive: boolean;
+}
+
+export interface WaterProps {
+  /** 0 is empty, 1 is full */
+  level: number;
+  height: number;
+  color: string;
+  /** Add one to make a splash */
+  splashes: number;
+}
+
+export interface WaveProps {
+  color: string;
+  opacity: number;
+  /** How long one full slide takes */
+  seconds: number;
+  /** Where in the slide it begins, 0 to 1, so two waves don't line up */
+  startAt: number;
+  /** How tall the waves are. 1 is calm. */
+  swell: SharedValue<number>;
+}
+
+export interface BubbleProps {
+  left: `${number}%`;
+  size: number;
+  /** How long one trip to the surface takes */
+  seconds: number;
+  delay: number;
+  /** How far down the water goes */
+  depth: number;
+}
+
+export interface RiseProps {
+  order?: number;
+  children: ReactNode;
 }
